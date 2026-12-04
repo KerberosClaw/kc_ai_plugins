@@ -1,7 +1,7 @@
 ---
 name: brief
 description: "Use when agreed work is about to be handed to an unattended agent (an overnight run, a background session, another machine): reads the repo's owl.md and fills its gaps with the user one question at a time, makes every difference between the test environment and production explicit, puts a real-user question set into acceptance, writes the dispatch from the template, and asks the user whether to run review-gate and for how many rounds, with a risk-based suggestion. NOT for requirements that are still undecided (use grill first), routine troubleshooting that needs no written dispatch, or running the dispatch (owl:run)."
-version: 0.2.0
+version: 0.3.0
 status: mvp
 triggers:
   - "/owl:brief"
@@ -40,7 +40,7 @@ triggers:
 1. **確認需求已定。** 列出已定案的決定；還有取捨沒定，回 grill，不在工單裡替使用者決定。
 2. **先寫技術規格。** 判斷執行的 agent 會不會遇到要自己做設計決定的地方。有的話，先讀程式，把改哪裡、各版本或各部署形態的行為、資料與遷移、回退步驟寫成規格，放在產品 repo，讓團隊看得到。工單只寫「照規格做」，加上驗收與授權。不要把設計留給半夜的 agent，再用「做錯就回退」兜底。
 3. **做環境差異表**（下一節，本 skill 的核心）。
-4. **寫驗收。** 每一項都是可以執行的檢查加期望值，例如「健康檢查端點回 ok、版本是 1.4.0」，不要寫「確認環境正常」。真人問法（或真人操作）題組一定列進去。
+4. **寫驗收。** 每一項都是可以執行的檢查加期望值，例如「健康檢查端點回 ok、版本是 1.4.0」，不要寫「確認環境正常」。真人問法（或真人操作）題組一定列進去。工單含釋出（合進正式分支）時，預設多一項：開釋出 PR 之前，在測試環境對這次要釋出的全部內容跑完介面 QA（裝了 doc-qa 就用 `doc-qa:qa`），從需求挖沒寫出來的規則，故意不照順序操作，測上限、空結果與舊分頁，全過才開。正式等級的預備環境（例如展示站）只驗測試環境驗不到的：反向代理、遷移在真實資料上的行為、冒煙測試。測試環境只照規格驗收題打勾的話，缺陷會拖到上線前一晚才在預備環境冒出來。
 5. **寫授權、鎖、停止條件、通知、恢復與收尾。** 照 [工單範本](templates/dispatch.md) 逐節填，用不到的節整節刪。
 6. **問要不要送審。** review-gate 很耗資源，審不審、審幾輪由使用者決定，不自行判斷。附上後面「建議輪數」的建議與理由問一題；使用者要審就呼叫 review-gate，審到 READY 或指定輪數；不審就在工單寫明「未經 review-gate」。
 7. **交出。** 附上開工方式。怎麼開工、怎麼中途改指示，照 owl.md 的「執行方式」寫。
