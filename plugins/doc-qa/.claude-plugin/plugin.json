@@ -1,6 +1,6 @@
 {
   "name": "doc-qa",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Document a project, QA changes at the depth they need (regression scripts first; Playwright or available Codex computer-use only when screens change), and export results as PDF. Skills: project-docs, qa, md2pdf.",
   "author": {
     "name": "Kerberos Claw",

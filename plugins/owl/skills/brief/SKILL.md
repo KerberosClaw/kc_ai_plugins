@@ -1,7 +1,7 @@
 ---
 name: brief
 description: "Use when agreed work is about to be handed to an unattended agent (an overnight run, a background session, another machine): reads the repo's owl.md and fills its gaps with the user one question at a time, makes every difference between the test environment and production explicit, puts a real-user question set into acceptance, writes the dispatch from the template, and asks the user whether to run review-gate and for how many rounds, with a risk-based suggestion. NOT for requirements that are still undecided (use grill first), routine troubleshooting that needs no written dispatch, or running the dispatch (owl:run)."
-version: 0.3.0
+version: 0.4.0
 status: mvp
 triggers:
   - "/owl:brief"
@@ -26,7 +26,7 @@ triggers:
 
 ## 第一步：讀 owl.md
 
-`owl.md` 放在產品 repo 的根目錄，記這個專案的環境、測試資料、真人問法題組、鎖與通知。它是 owl 三支 skill 共用的事實來源，範本在 [templates/owl.md](templates/owl.md)。
+`owl.md` 放在產品 repo 的根目錄，記這個專案的環境、測試資料、核心流程、真人問法題組、鎖與通知。它是 owl 三支 skill 共用的事實來源，範本在 [templates/owl.md](templates/owl.md)。
 
 工單常常放在另一個 repo（例如專門放派工單的 repo），執行的 agent 開工時所在的目錄也不一定是產品 repo。所以寫工單時，第 0 節要填「本工單用到的 owl.md」：一個產品 repo 一列，寫主機、絕對路徑（或 `git show <提交>:owl.md`）與提交。run 照這一列去讀，找不到就算開跑前檢查失敗。
 
@@ -40,7 +40,7 @@ triggers:
 1. **確認需求已定。** 列出已定案的決定；還有取捨沒定，回 grill，不在工單裡替使用者決定。
 2. **先寫技術規格。** 判斷執行的 agent 會不會遇到要自己做設計決定的地方。有的話，先讀程式，把改哪裡、各版本或各部署形態的行為、資料與遷移、回退步驟寫成規格，放在產品 repo，讓團隊看得到。工單只寫「照規格做」，加上驗收與授權。不要把設計留給半夜的 agent，再用「做錯就回退」兜底。
 3. **做環境差異表**（下一節，本 skill 的核心）。
-4. **寫驗收。** 每一項都是可以執行的檢查加期望值，例如「健康檢查端點回 ok、版本是 1.4.0」，不要寫「確認環境正常」。真人問法（或真人操作）題組一定列進去。工單含釋出（合進正式分支）時，預設多一項：開釋出 PR 之前，在測試環境對這次要釋出的全部內容跑完介面 QA（裝了 doc-qa 就用 `doc-qa:qa`），從需求挖沒寫出來的規則，故意不照順序操作，測上限、空結果與舊分頁，全過才開。正式等級的預備環境（例如展示站）只驗測試環境驗不到的：反向代理、遷移在真實資料上的行為、冒煙測試。測試環境只照規格驗收題打勾的話，缺陷會拖到上線前一晚才在預備環境冒出來。
+4. **寫驗收。** 每一項都是可以執行的檢查加期望值，例如「健康檢查端點回 ok、版本是 1.4.0」，不要寫「確認環境正常」。真人問法（或真人操作）題組一定列進去，也列出這次不可壞的核心流程（owl.md 已登記的照引用）。工單含釋出（合進正式分支）時，預設多一項：開釋出 PR 之前，在測試環境對這批要釋出的內容跑釋出前級的 QA（裝了 doc-qa 就用 `doc-qa:qa`），只修擋上線的問題。正式等級的預備環境（例如對外展示用的環境）只驗測試環境驗不到的：反向代理、遷移在真實資料上的行為、冒煙測試。測試環境只照規格驗收題打勾的話，缺陷會拖到上線前一晚才在預備環境冒出來。
 5. **寫授權、鎖、停止條件、通知、恢復與收尾。** 照 [工單範本](templates/dispatch.md) 逐節填，用不到的節整節刪。
 6. **問要不要送審。** review-gate 很耗資源，審不審、審幾輪由使用者決定，不自行判斷。附上後面「建議輪數」的建議與理由問一題；使用者要審就呼叫 review-gate，審到 READY 或指定輪數；不審就在工單寫明「未經 review-gate」。
 7. **交出。** 附上開工方式。怎麼開工、怎麼中途改指示，照 owl.md 的「執行方式」寫。
@@ -108,6 +108,7 @@ triggers:
 - **owl.md 在哪。** 第 0 節列出本工單用到的每一份 owl.md：主機、絕對路徑或提交。
 - **停止條件分兩級。** 整輪停（會傷到正式服務、回退也失敗、憑證外洩疑慮），以及只停那一項、其他繼續。也寫出依賴：哪一項沒過，後面哪些不做。
 - **退路。** 每一塊沒做完或驗不過時，明天的人怎麼用舊版撐過去；功能開關關著上線也算退路。
+- **無人值守的預設。** 每條寫條件與動作，不寫「最保守」這類說法，也不擴大授權。任何階段遇到沒有預設的重大決定（含不可逆操作、新增授權），做完其餘工作、保留成果，不執行該動作，這批不釋出、維持舊版。
 - **不可逆的操作不盲目重試。** 部署、資料庫、環境檔、資料寫入逾時或結果不明，先查實際狀態再決定。
 - **鎖。** owl.md 有登記鎖的資源，工單寫明哪幾步要取鎖。規則照 owl:run 的 [鎖協定](../run/references/lock.md)。
 - **通知。** 工單只寫哪些時機發哪個事件，送法交給 owl.md 的通知指令，契約見 owl:run 的 [通知契約](../run/references/notify.md)。工單裡不寫任何特定的通知服務或憑證。
