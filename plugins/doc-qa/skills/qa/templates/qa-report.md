@@ -36,7 +36,7 @@
 | 執行時間 | |
 | 使用帳號與角色 | |
 | Runner 與版本（Codex／Claude） | |
-| UI driver 與工具能力（Playwright／Codex computer-use） | |
+| UI driver 與工具能力（Playwright／computer-use） | |
 | 目標 App／URL、App 版本與執行主機／OS | |
 
 **三方版本座標**（階段 0）：

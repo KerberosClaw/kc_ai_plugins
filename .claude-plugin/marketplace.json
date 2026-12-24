@@ -9,7 +9,7 @@
     {
       "name": "doc-qa",
       "source": "./plugins/doc-qa",
-      "description": "Document a project, QA changes at the depth they need (regression scripts first; Playwright or available Codex computer-use only when screens change), and export results as PDF.",
+      "description": "Document a project, QA changes at the depth they need (regression scripts first; Playwright or available computer-use only when screens change), and export results as PDF.",
       "category": "documentation",
       "tags": ["documentation", "qa", "regression", "playwright", "computer-use", "pdf"]
     },

@@ -36,8 +36,8 @@ kc_ai_skills 繼續做它本來就擅長的事：一大櫃可以單獨取用的 
 
 ### doc-qa
 
-- **project-docs**：讀既有專案的程式碼，寫出下一個接手的人會希望早就存在的文件。維護者拿到的是技術文件（Mermaid 圖、介面、維運）；終端使用者和管理者拿到的是附實機截圖的逐步操作手冊，畢竟從來沒有人是看架構圖找到按鈕的。
-- **qa**：專門對付那個經典時刻：單元測試全綠、API 測試全綠，第一個真人一碰介面就卡住。它比對已核准需求／spec 與實作，產出可追溯案例；Web 用 Playwright MCP，桌面／跨 App 流程用具備工具的 Codex computer-use。證據依 driver 分開，原生 App 沒有瀏覽器 network／console 就明列限制。沒跑過的測試，不會生出「零缺陷」這種字。0.8.0 起先看改了什麼再決定驗多深：只改文件不測；只改後端就跑 repo 登記的回歸腳本，不開瀏覽器；改到畫面（含新功能）合併前只測改到的；釋出前跑一輪有上限與截止的釋出前級；對整個產品做 QA 才走上面整套。只有擋上線的問題要修，其餘記下。
+- **project-docs**：讀既有專案的程式碼，寫出下一個接手的人會希望早就存在的文件。維護者拿到的是技術文件（Mermaid 圖、介面、維運）；終端使用者和管理者拿到的是附實機截圖的逐步操作手冊，畢竟從來沒有人是看架構圖找到按鈕的。說一句「把軟工文件補齊」就會拿到全套（架構圖、部署圖、技術棧、ER 圖、時序圖、API 契約、安全、測試、維運、已知問題），不用每次重念清單。手冊從頭到尾跟著一條示範主線走，不會第三章還在填請假單，第四章突然冒出一台溫度計。截圖怎麼拍、拍哪一套環境，只問你一次，答案寫進專案的 `AGENTS.md`，下一個 session 自己讀。
+- **qa**：專門對付那個經典時刻：單元測試全綠、API 測試全綠，第一個真人一碰介面就卡住。它比對已核准需求／spec 與實作，產出可追溯案例；Web 用 Playwright MCP，桌面／跨 App 流程用 computer-use（Codex 或 Claude Code，那個 session 要真的有這項工具）。證據依 driver 分開，原生 App 沒有瀏覽器 network／console 就明列限制。沒跑過的測試，不會生出「零缺陷」這種字。0.8.0 起先看改了什麼再決定驗多深：只改文件不測；只改後端就跑 repo 登記的回歸腳本，不開瀏覽器；改到畫面（含新功能）合併前只測改到的；釋出前跑一輪有上限與截止的釋出前級；對整個產品做 QA 才走上面整套。只有擋上線的問題要修，其餘記下。
 - **md2pdf**：把一份 Markdown 轉成 A4 PDF。Mermaid 圖、中文、寬表格、分頁都處理好了；這些坑我們已經一個一個踩過，你不用再踩。
 
 三個串起來剛好：`qa` 做完整驗收時會順手幫 `project-docs` 收集截圖，兩者的產出再交給 `md2pdf`，轉成可以直接夾在信裡、不用先道歉的檔案。
@@ -46,7 +46,7 @@ kc_ai_skills 繼續做它本來就擅長的事：一大櫃可以單獨取用的 
 
 操作手冊描述該版本可用行為與已知限制；核准需求／AC 與選用的盲測驗收腳本保留預期行為。agent 的背景執行方式不影響 UI driver：Claude Code bg session／agents 測 Web 仍用 Playwright。QA 0.5.1+ 先查適用性：查證受測產品無 UI 時記 UI QA 不適用並連回原流程 AC／整合驗證證據；有 UI 卻缺工具仍是未測。`BLOCKED` 不算通過，報告產出也不等於 QA 通過；無人值守的完成判準由 QA 報告契約維護。
 
-**跨 Web 與桌面 UI 的 QA 建議用 Codex。** Web 仍由兩個 agent 都可用的 bundled Playwright MCP 操作；computer-use 分支僅限實際有工具且可存取目標的 Codex session。本 plugin 不安裝或內附 computer-use server；缺工具或不支援的段落標 `NOT RUN`，不能讀程式就當 UI 已實測。見 [UI driver 與證據](plugins/doc-qa/skills/qa/references/ui-driver.md)。
+**跨 Web 與桌面 UI 的 QA：** Web 兩個 agent 都用內附的 Playwright MCP；桌面段落用 computer-use，Codex 和 Claude Code 都可以，但那個 session 要真的有工具、碰得到目標。Claude Code 命令列版只支援 macOS 的互動 session，不能無人值守。本 plugin 不安裝或內附 computer-use server；缺工具或不支援的段落標 `NOT RUN`，不能讀程式就當 UI 已實測。見 [UI driver 與證據](plugins/doc-qa/skills/qa/references/ui-driver.md)。
 
 ### owl
 
@@ -122,7 +122,7 @@ plugin 會帶來 skill 和 MCP 設定，但不會幫你裝 skill 要呼叫的工
 | owl | curl、python3（內附通知腳本用，選用） | curl 內建；python3 要裝開發者工具（`xcode-select --install`） | `sudo apt install curl python3` |
 | owl | review-gate skill | 從 [kc_ai_skills](https://github.com/KerberosClaw/kc_ai_skills/tree/main/review-gate) 裝 | 同左 |
 
-Windows 的 `md2pdf` 請在 WSL 裡跑：它是 bash 腳本，原生 weasyprint 也要另外裝 GTK。桌面 QA 則需要 computer-use 工具能存取目標 UI 的 Codex session；只有 WSL 不會自動取得這項能力。
+Windows 的 `md2pdf` 請在 WSL 裡跑：它是 bash 腳本，原生 weasyprint 也要另外裝 GTK。桌面 QA 則需要 computer-use 工具能存取目標 UI 的 session；只有 WSL 不會自動取得這項能力。
 
 ## 不裝 plugin，只拿單一 skill
 

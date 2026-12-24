@@ -1,7 +1,7 @@
 ---
 name: qa
-description: "QA 先依改動分級：只改文件免測，只改後端跑回歸腳本，改到畫面（含新功能）合併前只測改到的畫面與流程，整批釋出前跑有上限與截止的釋出前級，要對整個產品做 QA 才走完整級；只有擋上線項目必修，報告照實報、能不能合併或釋出另依擋上線表判。Web 用 Playwright MCP，原生桌面與跨 App 流程用 Codex computer-use（限具備該工具的 Codex session）。不取代程式修正或需求決策。"
-version: 0.8.0
+description: "QA 先依改動分級：只改文件免測，只改後端跑回歸腳本，改到畫面（含新功能）合併前只測改到的畫面與流程，整批釋出前跑有上限與截止的釋出前級，要對整個產品做 QA 才走完整級；只有擋上線項目必修，報告照實報、能不能合併或釋出另依擋上線表判。Web 用 Playwright MCP，原生桌面與跨 App 流程用 computer-use（限實際有這項工具的 session）。不取代程式修正或需求決策。"
+version: 0.9.0
 status: mvp
 triggers:
   - "/qa"
@@ -56,7 +56,7 @@ triggers:
 
 ## 四、畫面級
 
-先讀 `references/ui-driver.md` 選操作方式，跑前讀 `references/run-discipline.md`。
+先讀 `references/ui-driver.md` 選操作方式（專案 `AGENTS.md` 寫過的直接用），跑前讀 `references/run-discipline.md`。
 
 1. 範圍只圈改到的畫面與流程，寫出不測哪些。
 2. 對改到的畫面問三件事：提到的東西真的存在嗎、用的是使用者的語言嗎、限制與必填說得出來嗎。再挖改到的流程有哪些前置與順序。
