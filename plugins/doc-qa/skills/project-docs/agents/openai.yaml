@@ -1,4 +1,4 @@
 interface:
   display_name: "Project Docs"
   short_description: "Audit and maintain linked project documentation"
-  default_prompt: "Use $project-docs to inspect this project and update its technical documentation from code and evidence."
+  default_prompt: "Use $project-docs to inspect this project and update its technical documentation from code and evidence. If the user asks for the full software-engineering document set, use the preset in references/deliverables.md."
